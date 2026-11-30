@@ -52,27 +52,12 @@ jobs:
       # unaffected.
       flake-args: "--impure"
 
-      # The cargo-test leg needs this, and the reason is structural rather
-      # than stylistic: substrate's default is `--workspace`, which it runs
-      # from the repo ROOT, and forge has NO root Cargo.toml. `cli/` and
-      # `provision/*` are independent crates, not workspace members — so the
-      # default command fails before compiling anything:
-      #   error: could not find `Cargo.toml` in `/…/forge` or any parent
-      #          directory
-      # Measured inside the fixed devShell 2026-07-28. That is a SECOND,
-      # independent blocker from the devShell one — entering `.#default`
-      # successfully is necessary but not sufficient for this leg to pass.
-      #
-      # `--manifest-path cli/Cargo.toml` points it at the crate that is
-      # actually forge; `--all-targets --all-features` mirrors tests.yml,
-      # where both flags are measured, not decorative (`--all-targets` is
-      # what compiles the test target at all; `--all-features` is worth 263
-      # tests gated behind the optional `attestation` feature).
-      #
-      # NOTE this covers `cli` only. `provision/forge-provision` is still
-      # covered by tests.yml's matrix; a single `cargo test` invocation
-      # cannot span two unrelated crate roots. Making that unnecessary means
-      # giving forge a real root workspace, which is a structural change to
-      # the gen-cargo sidecars and deliberately not bundled into a devShell
-      # fix.
-      test-args: "--manifest-path cli/Cargo.toml --all-targets --all-features --no-fail-fast"
+      cargo-test: false
+    secrets: inherit
+
+  cargo-test:
+    uses: pleme-io/substrate/.github/workflows/nix-devshell-cargo-test.yml@main
+    with:
+      manifest-path: "cli/Cargo.toml"
+      test-args: "--all-targets --all-features --no-fail-fast"
+    secrets: inherit

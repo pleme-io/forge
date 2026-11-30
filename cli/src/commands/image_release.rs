@@ -81,7 +81,9 @@ pub async fn execute(
     };
 
     if amd64_path.is_none() && arm64_path.is_none() {
-        bail!("At least one of --amd64-image/--amd64-attr or --arm64-image/--arm64-attr is required");
+        bail!(
+            "At least one of --amd64-image/--amd64-attr or --arm64-image/--arm64-attr is required"
+        );
     }
 
     // Push amd64 — gate the loader before the push (default on).
@@ -173,7 +175,10 @@ pub async fn execute(
     let mut tags_pushed = Vec::new();
     if amd64_path.is_some() {
         tags_pushed.push(crate::oci_manifest::image_reference(registry, &amd64_tag));
-        tags_pushed.push(crate::oci_manifest::image_reference(registry, "amd64-latest"));
+        tags_pushed.push(crate::oci_manifest::image_reference(
+            registry,
+            "amd64-latest",
+        ));
     }
     if arm64_path.is_some() {
         tags_pushed.push(crate::oci_manifest::image_reference(

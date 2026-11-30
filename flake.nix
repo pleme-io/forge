@@ -221,6 +221,12 @@
           forge-provision-image = forgeProvisionImage;
         };
 
+        checks = {
+          forge-cli = forgeCli;
+        } // pkgs.lib.optionalAttrs (forgeProvision != null) {
+          forge-provision = forgeProvision;
+        };
+
         # ── apps ───────────────────────────────────────────────────
         # Regen apps retired with the crate2nix → gen-cargo migration.
         # Regenerate a build sidecar with `gen build .` in cli/ or
