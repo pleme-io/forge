@@ -51,14 +51,6 @@ jobs:
       # cargo-ci defaults flake-args to "" and the other callers are
       # unaffected.
       flake-args: "--impure"
-
-      cargo-test: false
-    secrets: inherit
-
-  cargo-test:
-    uses: pleme-io/substrate/.github/workflows/nix-devshell-cargo-test.yml@main
-    with:
-      devshell: "default"
       manifest-path: "cli/Cargo.toml"
       test-args: "--all-targets --all-features --no-fail-fast"
     secrets: inherit
