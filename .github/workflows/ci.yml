@@ -58,6 +58,7 @@ jobs:
   cargo-test:
     uses: pleme-io/substrate/.github/workflows/nix-devshell-cargo-test.yml@main
     with:
+      devshell: "default"
       manifest-path: "cli/Cargo.toml"
       test-args: "--all-targets --all-features --no-fail-fast"
     secrets: inherit
