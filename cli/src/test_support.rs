@@ -72,7 +72,15 @@ use crate::git::git_command_sync;
 pub fn make_executable_shim(name: &str, body: &str) -> (tempfile::TempDir, String) {
     let dir = tempfile::tempdir().expect("tempdir");
     let shim: PathBuf = dir.path().join(name);
-    std::fs::write(&shim, body).expect("write shim");
+    let staged: PathBuf = dir.path().join(format!(".{name}.staged"));
+    std::fs::write(&staged, body).expect("write staged shim");
+    let copied = std::process::Command::new(crate::tools::get_tool_path("cp"))
+        .arg(&staged)
+        .arg(&shim)
+        .status()
+        .expect("spawn cp for shim");
+    assert!(copied.success(), "cp staged shim failed: {copied}");
+    std::fs::remove_file(&staged).expect("remove staged shim");
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -3047,6 +3055,26 @@ pub fn printf_only_shim(tool: &str, stdout_payload: &str) -> (tempfile::TempDir,
 mod tests {
     use super::*;
     use std::process::Command;
+
+    #[test]
+    fn make_executable_shim_spawns_under_concurrent_shim_creation() {
+        let workers: Vec<_> = (0..16)
+            .map(|_| {
+                std::thread::spawn(|| {
+                    for _ in 0..40 {
+                        let (_dir, shim) = make_executable_shim("probe", "#!/bin/sh\nexit 0\n");
+                        let status = Command::new(&shim)
+                            .status()
+                            .unwrap_or_else(|e| panic!("spawn fresh shim {shim}: {e}"));
+                        assert!(status.success());
+                    }
+                })
+            })
+            .collect();
+        for w in workers {
+            w.join().expect("worker");
+        }
+    }
 
     /// The three shapes returned by [`forbidden_spawn_shapes`] are the
     /// substituted `std::process::` / bare-alias / `tokio::process::`
